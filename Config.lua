@@ -18,6 +18,18 @@ ZBUI.STYLE_ID = "blizzard"
 
 ZBUI.Features = {
 	{
+		key = "forceSkin",
+		label = "Use the Quest Tracker (Blizzard) skin on every character",
+		desc = "Zygor stores its skin per character. With this on, every character logs in with the Quest Tracker (Blizzard) skin (or its glass variant if Enable Transparency is on).",
+		apply = function() end,
+		afterLoad = function(style)
+			local p = ZGV.db and ZGV.db.profile
+			if not p or not ZGV.SetSkin then return end
+			if p.skin == "default" and p.skinstyle == ZBUI.STYLE_ID then return end
+			ZGV:SetSkin("default",ZBUI.STYLE_ID)   -- same call as picking it under Viewer skin; keeps the glass toggle
+		end,
+	},
+	{
 		key = "options",
 		label = "Open Zygor's options in Blizzard's Settings",
 		desc = "Every Zygor options button opens Esc > Options > AddOns > Zygor Guides Viewer instead of Zygor's own window.",
@@ -167,6 +179,9 @@ loader:SetScript("OnEvent",function(self,_,name)
 	end
 	for _,f in ipairs(ZBUI.Features) do
 		if ZBUI:IsOn(f.key) then f.apply(style) end
+	end
+	for _,f in ipairs(ZBUI.Features) do
+		if f.afterLoad and ZBUI:IsOn(f.key) then f.afterLoad(style) end
 	end
 	ZBUI.applied = true
 end)

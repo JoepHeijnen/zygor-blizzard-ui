@@ -10,6 +10,7 @@ Each part can be switched on or off under **Esc > Options > AddOns > Zygor Blizz
 
 | Setting | Effect |
 |---|---|
+| Use the Quest Tracker (Blizzard) skin on every character | Zygor stores its skin per character; with this on, every character logs in with this skin |
 | Open Zygor's options in Blizzard's Settings | Every Zygor options button opens Zygor's pages in Blizzard's Settings window |
 | Blizzard-style controls on Zygor's option pages | Blizzard's checkboxes, sliders, headings and thin scrollbar |
 | Guide menu in a Blizzard window | Blizzard window border, title bar, inset and search box around the guide menu |
