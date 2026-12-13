@@ -706,6 +706,106 @@ if ZGV.NotificationCenter and ZGV.NotificationCenter.ApplySkin then
 end
 
 --------------------------------------------------------------------------------
+-- Skills popup ("You have new skills available"): Blizzard look   (flag: BlizzardNotifications)
+-- Zygor puts it 50px below the top edge, right under the waypoint arrow text; it goes
+-- where Blizzard's own popups sit instead. Headers gold with Blizzard's divider, names
+-- white, costs with coin icons, Blizzard's own small icons for "don't report" and "known".
+--------------------------------------------------------------------------------
+do
+	local Skills = ZGV.Skills
+	local SETS = {"normal","optional","future"}
+
+	local function StyleRow(but,future)
+		if not but then return end
+		but:SetWidth(285)   -- 10 narrower: the lists start 10px further in (see the header offset below)
+		but.caption:SetFont(FRIZ,12,"") but.caption:SetShadowOffset(1,-1) but.caption:SetShadowColor(0,0,0,1)
+		but.cost:SetFont(FRIZ,11,"") but.cost:SetShadowOffset(1,-1) but.cost:SetShadowColor(0,0,0,1)
+		if future then
+			but.caption:SetTextColor(0.6,0.6,0.6) but.cost:SetTextColor(0.5,0.5,0.5)
+		else
+			but.caption:SetTextColor(1,1,1) but.cost:SetTextColor(0.8,0.8,0.8)
+		end
+		if not but.zgvBlizzStyled then
+			but.zgvBlizzStyled = true
+			if but.remove then
+				but.remove:SetNormalTexture("Interface\\FriendsFrame\\ClearBroadcastIcon")   -- Blizzard's small grey X
+				but.remove:SetSize(16,16)
+				but.remove:GetNormalTexture():SetAlpha(0.6)
+				but.remove:HookScript("OnEnter",function(b) b:GetNormalTexture():SetAlpha(1) end)
+				but.remove:HookScript("OnLeave",function(b) b:GetNormalTexture():SetAlpha(0.6) end)
+			end
+			if but.known then
+				but.known:SetNormalTexture("Interface\\RaidFrame\\ReadyCheck-Ready")        -- Blizzard's check mark
+				but.known:SetSize(14,14)
+				but.known:GetNormalTexture():SetTexCoord(0,1,0,1)
+			end
+			if but.texture then but.texture:SetTexCoord(0.07,0.93,0.07,0.93) end   -- trim the icon border, like Blizzard's spell buttons
+		end
+	end
+
+	-- costs as coins (Blizzard's trainer shows them like that); matched by spell id, so a
+	-- different list order can never put a cost on the wrong row
+	local ICON = "|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"
+	local function Coins(copper)
+		local f = GetCoinTextureString or (C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString)
+		if f then return f(copper) end
+		-- same look as Blizzard's: amount followed by its coin, zero parts left out
+		local g,s,c = floor(copper/10000), floor(copper/100)%100, copper%100
+		local t = {}
+		if g>0 then t[#t+1] = g..ICON:format("Gold") end
+		if s>0 then t[#t+1] = s..ICON:format("Silver") end
+		if c>0 or #t==0 then t[#t+1] = c..ICON:format("Copper") end
+		return table.concat(t," ")
+	end
+
+	local function CoinCosts(popup)
+		local ok,display = pcall(Skills.GetLearnableSkills,Skills,nil,true)
+		if not ok or not display then return end
+		for si,set in ipairs({"normal","optional"}) do
+			local bycost = {}
+			for _,skill in ipairs(display[si] or {}) do bycost[skill[3]] = skill[5] end
+			for _,but in ipairs(popup[set] or {}) do
+				local c = but.spell and bycost[but.spell]
+				if c then but.cost:SetText(c>0 and Coins(c) or "") end
+			end
+		end
+	end
+
+	local function StyleSkillsPopup(popup)
+		if not popup or not On("BlizzardNotifications") then return end
+		popup:ClearAllPoints()
+		popup:SetPoint("TOP",UIParent,"TOP",0,-135)   -- where Blizzard's StaticPopup1 sits
+
+		if popup.text2 then
+			popup.text2:SetFont(FRIZ,13,"") popup.text2:SetTextColor(1,0.82,0)
+			popup.text2:SetShadowOffset(1,-1) popup.text2:SetShadowColor(0,0,0,1)
+		end
+		for _,set in ipairs(SETS) do
+			local h = popup[set.."header"]
+			if h then
+				h:SetFont(FRIZ,12,"") h:SetTextColor(1,0.82,0)
+				h:SetShadowOffset(1,-1) h:SetShadowColor(0,0,0,1)
+				-- the first header hangs off the intro text at x 0, right against the border: give it room
+				-- (the lists and later headers hang off it, so they move along)
+				local p,rel,rp,x,y = h:GetPoint(1)
+				if rel==popup.text2 and x~=10 then h:SetPoint(p,rel,rp,10,y) end
+			end
+			local d = popup[set.."headerdecor"]
+			if d then d:SetVertexColor(1,0.82,0,0.35) end   -- Blizzard's thin gold header line
+			local more = popup[set.."more"]
+			local fs = more and more.GetFontString and more:GetFontString()
+			if fs then fs:SetFont(FRIZ,10,"") fs:SetTextColor(0.8,0.8,0.8) end
+			for _,but in ipairs(popup[set] or {}) do StyleRow(but,set=="future") end
+		end
+		CoinCosts(popup)
+	end
+
+	if Skills and Skills.ShowSkillPopup then
+		hooksecurefunc(Skills,"ShowSkillPopup",function() pcall(StyleSkillsPopup,Skills.SkillsPopup) end)
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Notification toast next to Blizzard's Social button (flag: NotificationsAtSocialButton)
 -- Shown as Blizzard's own HelpTip balloon (yellow glow box, arrow, X), pointing at
 -- the middle of the Social (O) button. Click the balloon to act, X to dismiss.
