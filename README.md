@@ -1,6 +1,6 @@
 # Zygor Blizzard UI
 
-A small add-on for **WoW Forever** that gives Zygor Guides Viewer's windows a standard Blizzard look. It works together with Zygor's **"Quest Tracker (Blizzard)"** skin.
+A small add-on for **WoW Forever** that adds a **"Quest Tracker (Blizzard)"** skin to Zygor Guides Viewer and gives Zygor's windows a standard Blizzard look. With the skin, the guide viewer looks like Blizzard's own objective tracker: header bars, gold step titles, Friz Quadrata text, collapse buttons and no window background.
 
 It is opt-in: with this add-on disabled, Zygor runs exactly as shipped. Zygor's own files are not changed.
 
@@ -25,7 +25,7 @@ Everything is on by default. After changing a setting, reload the UI (the page s
 ## Requirements
 
 - Zygor Guides Viewer (Forever): `ZygorGuidesViewerForever`
-- Zygor's "Quest Tracker (Blizzard)" skin (style id `blizzard`), selected as the viewer skin. With any other skin this add-on changes nothing.
+- The skin comes with this add-on. Pick **Quest Tracker (Blizzard)** under Zygor's Viewer skin (or leave the first setting on, which does it for every character). With any other skin this add-on changes nothing.
 
 ## Install
 
@@ -33,6 +33,7 @@ Copy the `ZygorBlizzardUI` folder into `World of Warcraft\_forever_\Interface\Ad
 
 ## How it works
 
+- `Skin.lua` registers the "Quest Tracker (Blizzard)" style with Zygor and adds what it needs (tracker header bars, collapse buttons, tracker-style step lines) by wrapping Zygor's functions. It uses the textures of Zygor's Stealth style. Zygor loads its saved skin before this add-on, so at logout Zygor gets Stealth saved and the add-on switches back to the tracker skin when it loads.
 - `Config.lua` puts SkinData flags and skin values on Zygor's `blizzard` style when the add-on loads, one group per enabled setting. The `blizzard-glass` variant inherits them.
 - `BlizzardUI.lua` hooks Zygor (options, guide menu, popups, notifications). It only acts when the current skin carries the matching flag.
 - `Settings.lua` holds the settings page, built from Blizzard's own templates.
