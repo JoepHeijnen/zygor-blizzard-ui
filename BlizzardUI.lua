@@ -803,6 +803,39 @@ do
 	if Skills and Skills.ShowSkillPopup then
 		hooksecurefunc(Skills,"ShowSkillPopup",function() pcall(StyleSkillsPopup,Skills.SkillsPopup) end)
 	end
+
+	-- "New spell ranks learned": same look as the skills popup above, and a short button
+	local function StyleUpgradePopup(popup)
+		if not popup or not On("BlizzardNotifications") then return end
+		popup:ClearAllPoints()
+		popup:SetPoint("TOP",UIParent,"TOP",0,-135)
+
+		popup.text:SetFont(FRIZ,13,"") popup.text:SetTextColor(1,0.82,0)
+		popup.text:SetShadowOffset(1,-1) popup.text:SetShadowColor(0,0,0,1)
+		if popup.text2 then popup.text2:SetFont(FRIZ,11,"") popup.text2:SetTextColor(0.8,0.8,0.8) end
+		popup.acceptbutton:SetText(UPDATE or "Update")
+		-- the Blizzard button on top shows the text; it may be made just after this, so also on the next frame
+		local function sync() if popup.acceptbutton.zgvBlizzButton then SyncButtonText(popup.acceptbutton) end end
+		sync() C_Timer.After(0,sync)
+
+		for _,row in ipairs(popup.rows or {}) do
+			row.label:SetFont(FRIZ,12,"") row.label:SetShadowOffset(1,-1) row.label:SetShadowColor(0,0,0,1)
+			-- spell name white instead of green, rank stays grey
+			row.label:SetText((row.label:GetText() or ""):gsub("|cff66ff66","|cffffffff"))
+			if not row.zgvBlizzStyled then
+				row.zgvBlizzStyled = true
+				row.ban:SetNormalTexture("Interface\\FriendsFrame\\ClearBroadcastIcon")   -- Blizzard's small grey X
+				row.ban:SetSize(16,16)
+				row.ban:GetNormalTexture():SetAlpha(0.6)
+				row.ban:HookScript("OnLeave",function(b) b:GetNormalTexture():SetAlpha(0.6) end)
+			end
+		end
+		if popup.AdjustSize then popup:AdjustSize() end
+	end
+
+	if Skills and Skills.ShowUpgradePopup then
+		hooksecurefunc(Skills,"ShowUpgradePopup",function() pcall(StyleUpgradePopup,Skills.UpgradePopup) end)
+	end
 end
 
 --------------------------------------------------------------------------------
