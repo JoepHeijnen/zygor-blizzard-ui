@@ -18,6 +18,17 @@ local function On(flag)
 end
 BUI.On = On
 
+-- In gamepad UI mode Blizzard runs every gamepad button press through its own Lua
+-- (RunBinding, DescendStop, SetPreferredGamepadInteractTarget, ...). Blizzard systems
+-- that this add-on fills with its own content (HelpTip balloons, the shared Menu
+-- manager) are part of that path, and once they carry our taint every button press
+-- is forbidden. So in gamepad mode those features step aside and Zygor's own
+-- (separate) frames are used instead.
+local function GamepadUI()
+	return InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled() and true or false
+end
+BUI.GamepadUI = GamepadUI
+
 local BLANK = ZGV.SKINSDIR.."blank"
 local INVISIBLE_BACKDROP = {bgFile=BLANK,edgeFile=BLANK,tile=true,edgeSize=1,tileSize=16,insets={left=0,right=0,top=0,bottom=0}}
 
@@ -39,7 +50,7 @@ local function FindOptionPanel(v)
 end
 
 function BUI:OpenSettings(v)
-	if not (Settings and Settings.OpenToCategory) then return false end
+	if not (Settings and Settings.OpenToCategory) or GamepadUI() then return false end
 	local panel = FindOptionPanel(v) or FindOptionPanel(DEFAULT_OPTIONS)
 	if not panel or not panel.name then return false end
 	if ZGV.GuideMenu and ZGV.GuideMenu.MainFrame and ZGV.GuideMenu.MainFrame:IsShown() then ZGV.GuideMenu:Hide() end
@@ -906,7 +917,7 @@ do
 
 	local orig_ShowOne = NC.ShowOne
 	function NC:ShowOne(entry,...)
-		local anchor = On("NotificationsAtSocialButton") and HelpTip and HelpTip.Show and SocialAnchor()
+		local anchor = On("NotificationsAtSocialButton") and not GamepadUI() and HelpTip and HelpTip.Show and SocialAnchor()
 		if not anchor then return orig_ShowOne(self,entry,...) end
 		if current then HideTip(false) end
 		entry.data.shown = true
@@ -1020,7 +1031,7 @@ do
 
 	local orig_ShowAll = NC.ShowAll
 	function NC:ShowAll(force,...)
-		if On("BlizzardNotificationList") and MenuAvailable() then
+		if On("BlizzardNotificationList") and not GamepadUI() and MenuAvailable() then
 			if force and openMenu and openMenu:IsShown() then openMenu:Close() openMenu=nil closedAt=nil end
 			local ok,err = pcall(OpenList)
 			if ok then return end

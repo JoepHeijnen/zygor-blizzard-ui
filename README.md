@@ -22,6 +22,8 @@ Each part can be switched on or off under **Esc > Options > AddOns > Zygor Blizz
 
 Everything is on by default. After changing a setting, reload the UI (the page shows a button for it).
 
+With the gamepad interface on, the notification balloon, the notification menu and the options in Blizzard's Settings step aside and Zygor's own versions are used. Blizzard runs every gamepad button press through those systems, and add-on content in them would block the gamepad buttons.
+
 ## Requirements
 
 - Zygor Guides Viewer (Forever): `ZygorGuidesViewerForever`
