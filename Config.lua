@@ -139,8 +139,9 @@ ZBUI.Features = {
 	},
 	{
 		key = "balloon",
+		default = false,   -- Blizzard's help balloon is shared with the action bars: in combat it can make them vanish
 		label = "Notifications as a balloon next to the Social button",
-		desc = "New Zygor notifications appear in Blizzard's help balloon next to the Social (O) button. Click it to act, X to dismiss.",
+		desc = "New Zygor notifications appear in Blizzard's help balloon next to the Social (O) button. Click it to act, X to dismiss. Off by default: it can make the action bars disappear in combat.",
 		apply = function(S)
 			S.NotificationsAtSocialButton = true
 		end,
@@ -160,8 +161,14 @@ function ZBUI:GetStyle()
 	return skin and skin.styles and skin.styles[ZBUI.STYLE_ID]
 end
 
+local defaults = {}
+for _,f in ipairs(ZBUI.Features) do defaults[f.key] = f.default ~= false end   -- on unless a feature says otherwise
+
 function ZBUI:IsOn(key)
-	return ZygorBlizzardUIDB and ZygorBlizzardUIDB[key] ~= false   -- everything defaults to on
+	if not ZygorBlizzardUIDB then return false end
+	local v = ZygorBlizzardUIDB[key]
+	if v == nil then return defaults[key] ~= false end
+	return v
 end
 
 local loader = CreateFrame("Frame")

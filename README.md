@@ -20,7 +20,7 @@ Each part can be switched on or off under **Esc > Options > AddOns > Zygor Blizz
 | Notifications as a balloon next to the Social button | New notifications appear in Blizzard's help balloon next to the Social (O) button |
 | Notification list as a Blizzard menu | The minimap icon opens the notification list as a Blizzard menu |
 
-Everything is on by default. After changing a setting, reload the UI (the page shows a button for it).
+Everything is on by default, except the notification balloon. Blizzard's help balloon is shared with the action bars, and using it from an add-on can make the action bars disappear in combat. After changing a setting, reload the UI (the page shows a button for it).
 
 With the gamepad interface on, the notification balloon, the notification menu and the options in Blizzard's Settings step aside and Zygor's own versions are used. Blizzard runs every gamepad button press through those systems, and add-on content in them would block the gamepad buttons.
 
