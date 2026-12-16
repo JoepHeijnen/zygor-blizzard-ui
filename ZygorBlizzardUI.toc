@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Zygor Blizzard UI
 ## Notes: Quest Tracker (Blizzard) skin for Zygor Guides Viewer, with Blizzard-style options, guide menu, popups and notifications.
-## Version: 1.1.2
+## Version: 1.1.3
 ## Dependencies: ZygorGuidesViewerForever
 ## SavedVariables: ZygorBlizzardUIDB
 ## SavedVariablesPerCharacter: ZygorBlizzardUICharDB

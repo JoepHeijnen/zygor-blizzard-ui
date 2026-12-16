@@ -643,11 +643,68 @@ if ZGV.PopupHandler and ZGV.PopupHandler.CreatePopup then
 	end
 end
 
--- Notification toasts and list entries: gold title, grey text, Friz with shadow
+-- Notification toasts and list entries: gold title, grey text, Friz with shadow.
+-- The floating toast (single/special) also gets even padding and Blizzard's small grey X.
+local TOAST_PAD, TOAST_ICON, TOAST_GAP, TOAST_CLOSE = 10, 18, 8, 14
+local TOAST_WIDTH, TOAST_ICON_GAP = 250, 4   -- wide enough for a one-line title; gap to Zygor's minimap icon
+local CLOSE_ICON = "Interface\\FriendsFrame\\ClearBroadcastIcon"
+
+local function IsToast(self) return self.single or self.special end
+
+local function StyleToastClose(close)
+	close:SetSize(TOAST_CLOSE,TOAST_CLOSE)
+	close:ClearAllPoints()
+	close:SetPoint("TOPRIGHT",close:GetParent(),"TOPRIGHT",-7,-7)
+	close:SetNormalTexture(CLOSE_ICON)
+	close:SetPushedTexture(CLOSE_ICON)
+	close:SetHighlightTexture(CLOSE_ICON,"ADD")
+	for _,tx in ipairs{close:GetNormalTexture(),close:GetPushedTexture(),close:GetHighlightTexture()} do
+		tx:ClearAllPoints() tx:SetAllPoints(close) tx:SetVertexColor(1,1,1,1)
+	end
+	close:GetNormalTexture():SetAlpha(0.6)
+	close:GetPushedTexture():SetAlpha(0.9)
+	close:GetHighlightTexture():SetAlpha(0.4)
+end
+
+-- icon top-left, title and text next to it, room on the right for the X (shown on hover)
+local function LayoutToast(self)
+	if not (IsToast(self) and On("BlizzardNotifications")) then return end
+	local compact = not self.text:IsShown()
+	self.icon:SetSize(TOAST_ICON,TOAST_ICON)
+	self.icon:ClearAllPoints()
+	if compact then
+		self.icon:SetPoint("LEFT",self,"LEFT",TOAST_PAD,0)
+	else
+		self.icon:SetPoint("TOPLEFT",self,"TOPLEFT",TOAST_PAD,-TOAST_PAD+2)   -- centred on the title's first line
+	end
+	self.title:ClearAllPoints()
+	self.title:SetPoint("LEFT",self.icon,"RIGHT",TOAST_GAP,0)
+	self.title:SetPoint("RIGHT",self,"RIGHT",-(TOAST_PAD+TOAST_CLOSE+4),0)
+	if not compact then self.title:SetPoint("TOP",self,"TOP",0,-TOAST_PAD) end
+	self.text:ClearAllPoints()
+	self.text:SetPoint("TOPLEFT",self.title,"BOTTOMLEFT",0,-3)
+	self.text:SetPoint("RIGHT",self.title,"RIGHT",0,0)
+	self.title:SetSpacing(2)
+	self.text:SetSpacing(2)
+end
+
+local function ToastHeight(self)
+	if not (IsToast(self) and On("BlizzardNotifications")) then return end
+	local wasShown = self:IsShown()
+	self:Show()   -- string heights need a shown frame, like Zygor's own UpdateHeight
+	-- the title's height is the height of its lines; the text block follows it 3px lower
+	local h = self.title:GetStringHeight()
+	if self.text:IsShown() then h = h + 3 + self.text:GetStringHeight() end
+	if self.SpecialButton and self.SpecialButton:IsShown() then h = h + 8 + self.SpecialButton:GetHeight() end
+	h = math.max(h, TOAST_ICON)
+	self:SetHeight(math.floor(h + 2*TOAST_PAD + 0.5))
+	if not wasShown then self:Hide() end
+end
+
 if ZGV_Notification_Entry_Template_Mixin then
 	hooksecurefunc(ZGV_Notification_Entry_Template_Mixin,"ApplySkin",function(self)
 		if not On("BlizzardNotifications") then return end
-		local small = (self.single or self.special) and (ZGV.db.profile.nc_toast_fontsize or 10) or 10
+		local small = IsToast(self) and (ZGV.db.profile.nc_toast_fontsize or 10) or 10
 		local function f(fs,size,r,g,b)
 			if not fs then return end
 			fs:SetFont(FRIZ,size,"")
@@ -657,6 +714,36 @@ if ZGV_Notification_Entry_Template_Mixin then
 		f(self.title,small+1,1,0.82,0)
 		f(self.text,small,0.8,0.8,0.8)
 		f(self.time,math.max(8,small-2),0.5,0.5,0.5)
+
+		if IsToast(self) then
+			if not self.zbuiToastHooked then
+				-- Zygor re-anchors and re-measures the toast for every new entry
+				self.zbuiToastHooked = true
+				hooksecurefunc(self,"UpdateMode",LayoutToast)
+				hooksecurefunc(self,"UpdateHeight",ToastHeight)
+			end
+			if self.close then StyleToastClose(self.close) end
+			self:SetWidth(TOAST_WIDTH)
+			LayoutToast(self)
+			ToastHeight(self)   -- the fonts above change the text height
+		end
+	end)
+end
+
+-- Zygor puts the toast flush against its minimap icon, 3px lower: top-align it and leave a small gap
+if ZGV.NotificationCenter and ZGV.NotificationCenter.UpdatePosition then
+	hooksecurefunc(ZGV.NotificationCenter,"UpdatePosition",function(NC)
+		local toast = NC.SingleNotif
+		if not (toast and On("BlizzardNotifications")) then return end
+		local icon = ZygorGuidesViewerMapIcon
+		if not icon or toast:GetNumPoints()~=1 then return end
+		local point,rel,relPoint = toast:GetPoint(1)
+		if rel~=icon then return end
+		if point=="TOPRIGHT" and relPoint=="TOPLEFT" then
+			toast:SetPoint(point,icon,relPoint,-TOAST_ICON_GAP,0)
+		elseif point=="TOPLEFT" and relPoint=="TOPRIGHT" then
+			toast:SetPoint(point,icon,relPoint,TOAST_ICON_GAP,0)
+		end   -- a toast the player dragged somewhere else stays where it is
 	end)
 end
 
